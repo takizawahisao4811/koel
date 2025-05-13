@@ -2,24 +2,25 @@
   <article>
     <button
       ref="button"
+      :title="title"
       class="border px-3 rounded-md h-full border-white/10 w-full focus:text-k-highlight text-k-text-secondary active:text-white focus:text-white"
-      title="Sort"
-      @click.stop="trigger"
+      @click.stop="triggerDropdown"
     >
-      <span class="mr-2">{{ currentFieldLabel }}</span>
+      <span class="mr-2">{{ currentLabel }}</span>
       <Icon :icon="order === 'asc' ? faArrowUp : faArrowDown" />
     </button>
-    <OnClickOutside @trigger="hide">
+    <OnClickOutside @trigger="hideDropdown">
       <menu ref="menu" class="context-menu normal-case tracking-normal">
         <li
           v-for="item in items"
           :key="item.label"
-          :class="currentlySortedBy(item.field) && 'active'"
+          :class="isCurrentField(item.field) && 'active'"
+          :title="`Sort by ${item.label}`"
           class="cursor-pointer flex justify-between"
           @click="sort(item.field)"
         >
           <span>{{ item.label }}</span>
-          <span v-if="currentlySortedBy(item.field)" class="opacity-80">
+          <span v-if="isCurrentField(item.field)" class="opacity-80">
             <Icon v-if="order === 'asc'" class="" :icon="faArrowUp" />
             <Icon v-else :icon="faArrowDown" />
           </span>
@@ -32,8 +33,8 @@
 <script setup lang="ts">
 import { faArrowDown, faArrowUp } from '@fortawesome/free-solid-svg-icons'
 import { OnClickOutside } from '@vueuse/components'
-import { computed, onBeforeUnmount, onMounted, ref, toRefs } from 'vue'
-import { useFloatingUi } from '@/composables/useFloatingUi'
+import { onBeforeUnmount, onMounted, ref, toRefs } from 'vue'
+import { useBasicSorter } from '@/composables/useBasicSorter'
 
 const props = withDefaults(defineProps<{
   field?: PodcastListSortField
@@ -43,18 +44,10 @@ const props = withDefaults(defineProps<{
   order: 'asc',
 })
 
-const emit = defineEmits<{ (e: 'sort', field: PodcastListSortField): void }>()
-
-const { field: activeField, order } = toRefs(props)
+const { field, order } = toRefs(props)
 
 const button = ref<HTMLButtonElement>()
 const menu = ref<HTMLDivElement>()
-
-const { setup, teardown, trigger, hide } = useFloatingUi(button, menu, {
-  placement: 'bottom-end',
-  useArrow: false,
-  autoTrigger: false,
-})
 
 const items: { label: string, field: PodcastListSortField }[] = [
   { label: 'Last played', field: 'last_played_at' },
@@ -63,15 +56,17 @@ const items: { label: string, field: PodcastListSortField }[] = [
   { label: 'Author', field: 'author' },
 ]
 
-const currentFieldLabel = computed(() => items.find(item => item.field === activeField.value)?.label)
+const {
+  setup,
+  teardown,
+  triggerDropdown,
+  hideDropdown,
+  currentLabel,
+  sort,
+  isCurrentField,
+  title,
+} = useBasicSorter<PodcastListSortField>(items, field, order, button, menu)
 
-const sort = (field: PodcastListSortField) => {
-  emit('sort', field)
-  hide()
-}
-
-const currentlySortedBy = (field: PodcastListSortField) => field === activeField.value
-
-onMounted(() => menu.value && setup())
+onMounted(() => setup())
 onBeforeUnmount(() => teardown())
 </script>
