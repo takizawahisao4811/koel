@@ -36,12 +36,13 @@ jobs:
       - uses: actions/setup-node@v2
         with:
           node-version: ${{ matrix.node-version }}
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
       - name: Install dependencies
-        run: yarn install
-      - name: Lint
-        run: yarn lint
+        run: pnpm install
       - name: Run unit tests
-        run: yarn test:unit
+        run: pnpm test:unit
       - name: Collect coverage
         uses: codecov/codecov-action@v1
         with:
