@@ -11,7 +11,7 @@
 </template>
 
 <script lang="ts" setup>
-withDefaults(defineProps<{ layout?: ArtistAlbumCardLayout }>(), { layout: 'full' })
+withDefaults(defineProps<{ layout?: CardLayout }>(), { layout: 'full' })
 </script>
 
 <style lang="postcss" scoped>
